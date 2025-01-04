@@ -64,7 +64,7 @@ const loginUser = async (req, res) => {
 
     const token = jwt.sign(
       { id: user.id, email: user.email },
-      "your_jwt_secret", // Replace with an actual secret from your environment
+      process.env.JWT_SECRET,
       { expiresIn: "1h" }
     );
 
