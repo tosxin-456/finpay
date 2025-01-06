@@ -5,24 +5,39 @@ const createAnswer = async (req, res) => {
     try {
         const { user_id, examType, year, answers } = req.body;
 
-        // Validate required fields
         if (!user_id || !examType || !year) {
             return res.status(400).json({ error: 'user_id, examType, and year are required.' });
         }
 
-        // Validate that answers is a non-empty array
-        if (!Array.isArray(answers) || answers.length === 0) {
-            return res.status(400).json({ error: 'Answers must be a non-empty array.' });
+        if (!answers || typeof answers !== 'object' || Object.keys(answers).length === 0) {
+            return res.status(400).json({ error: 'Answers must be a non-empty object with arrays as values.' });
         }
+        const sanitizedAnswers = Object.keys(answers).reduce((acc, subject) => {
+            const subjectAnswers = answers[subject];
 
-        // Create the record
-        const answer = await answersModel.create({ user_id, examType, year, answers });
+            if (!Array.isArray(subjectAnswers)) {
+                throw new Error(`Answers for subject "${subject}" must be an array.`);
+            }
+
+            acc[subject] = subjectAnswers.map((answer) => (answer === null ? null : answer));
+            return acc;
+        }, {});
+
+        const answer = await Answers.create({
+            user_id,
+            examType,
+            year,
+            answers: sanitizedAnswers, 
+        });
+
         res.status(201).json(answer);
     } catch (error) {
         console.error('Error creating answer:', error);
         res.status(500).json({ error: error.message });
     }
 };
+
+
 
 
 const getAnswer = async (req, res) => {

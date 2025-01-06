@@ -3,11 +3,9 @@ const jwt = require("jsonwebtoken");
 const User = require("../models/user");
 
 const registerUser = async (req, res) => {
-  console.log("here");
   try {
     const { firstName, lastName, email, phoneNumber, password, gender } =
       req.body;
-    console.log(req.body);
 
     if (
       !firstName ||

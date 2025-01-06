@@ -18,7 +18,6 @@ const Year = sequelize.define('Year', {
   },
 }, {
   tableName: 'years',
-  timestamps: false, // Disable createdAt and updatedAt
 });
 
 module.exports = Year;

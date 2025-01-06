@@ -7,6 +7,7 @@ const bodyParser = require("body-parser");
 const UserRoutes = require("./routes/Users");
 const YearRoutes = require("./routes/Year");
 const AnswerRoutes = require("./routes/Answer");
+const ProgressRoutes = require("./routes/Progress");
 const SubjectRoutes = require("./routes/Subject");
 const ModeTypeRoutes = require("./routes/ModeType");
 const sequelize = require("./config/database");
@@ -23,6 +24,8 @@ app.use("/api/year", YearRoutes);
 app.use("/api/subject", SubjectRoutes);
 app.use("/api/modeType", ModeTypeRoutes);
 app.use("/api/answer", AnswerRoutes);
+app.use("/api/progress", ProgressRoutes);
+
 // app.use("/api/subjects", subjectRoutes);
 
 app.listen(PORT, () => {

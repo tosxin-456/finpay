@@ -26,7 +26,6 @@ const Question = sequelize.define('Question', {
     },
 }, {
     tableName: 'questions',
-    timestamps: false, // Disable createdAt and updatedAt
 });
 
 module.exports = Question;

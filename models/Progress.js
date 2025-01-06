@@ -31,7 +31,7 @@ const Progress = sequelize.define('progress', {
     }
 }, {
     tableName: 'progress', // This will map to your MySQL table
-    timestamps: false,      // Disable createdAt and updatedAt
+      // Disable createdAt and updatedAt
 });
 
 module.exports = Progress;

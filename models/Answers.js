@@ -26,8 +26,8 @@ const Answers = sequelize.define('user_answers', {
         allowNull: false
     }
 }, {
-    tableName: 'user_answers', 
-    timestamps: false,      
+    tableName: 'user_answers',
+
 });
 
 module.exports = Answers;
