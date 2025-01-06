@@ -2,18 +2,18 @@ const Year = require("../models/Year");
 
 const addYear = async (req, res) => {
   try {
-    const { year } = req.body;
+    const { year, subject } = req.body;
 
     if (!year) {
       return res.status(400).json({ message: "Year is required." });
     }
 
-    const existingYear = await Year.findOne({ where: { year } });
+    const existingYear = await Year.findOne({ where: { year, subject } });
     if (existingYear) {
       return res.status(400).json({ message: "Year already exists." });
     }
 
-    const newYear = await Year.create({ year });
+    const newYear = await Year.create({ year, subject });
     res
       .status(200)
       .json({ message: "Year added successfully.", year: newYear });

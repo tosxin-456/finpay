@@ -3,10 +3,12 @@ const jwt = require("jsonwebtoken");
 const User = require("../models/user");
 
 const registerUser = async (req, res) => {
+  console.log("here");
   try {
     const { firstName, lastName, email, phoneNumber, password, gender } =
       req.body;
     console.log(req.body);
+
     if (
       !firstName ||
       !lastName ||
@@ -24,7 +26,6 @@ const registerUser = async (req, res) => {
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
-    const createdAt = new Date();
     const user = await User.create({
       firstName,
       lastName,
@@ -34,13 +35,21 @@ const registerUser = async (req, res) => {
       gender,
     });
 
-    res.status(200).json({ message: "User registered successfully", user });
+    const token = jwt.sign(
+      { id: user.id, email: user.email },
+      process.env.JWT_SECRET,
+      { expiresIn: "1h" }
+    );
+
+    res.status(200).json({ message: "User registered successfully", user, token });
   } catch (error) {
+    console.error("Error during registration:", error); // Log the full error for debugging
     res
       .status(500)
       .json({ message: "Internal server error", error: error.message });
   }
 };
+
 
 const loginUser = async (req, res) => {
   try {
@@ -68,7 +77,7 @@ const loginUser = async (req, res) => {
       { expiresIn: "1h" }
     );
 
-    res.status(200).json({ message: "Login successful", token });
+    res.status(200).json({ message: "Login successful", token, user });
   } catch (error) {
     res
       .status(500)
@@ -76,7 +85,23 @@ const loginUser = async (req, res) => {
   }
 };
 
+const getUsers = async (req, res) => {
+  try {
+    const users = await User.findAll();
+    if (!users.length) {
+      return res.status(404).json({ message: "No users found." });
+    }
+
+    res.status(200).json(users);
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Internal server error.", error: error.message });
+  }
+};
+
 module.exports = {
   registerUser,
   loginUser,
+  getUsers
 };
