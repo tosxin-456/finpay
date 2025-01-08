@@ -1,127 +1,122 @@
-const Answers = require("../models/Answers");
-const Progress = require("../models/Progress");
+const UserAnswers = require("../models/Answers");
 
-const createAnswer = async (req, res) => {
+// Create a new user answer
+const createUserAnswer = async (req, res) => {
+    const { user_id, question_id, selected_option, is_correct } = req.body;
+
     try {
-        const { user_id, examType, year, answers } = req.body;
-
-        if (!user_id || !examType || !year) {
-            return res.status(400).json({ error: 'user_id, examType, and year are required.' });
-        }
-
-        if (!answers || typeof answers !== 'object' || Object.keys(answers).length === 0) {
-            return res.status(400).json({ error: 'Answers must be a non-empty object with arrays as values.' });
-        }
-        const sanitizedAnswers = Object.keys(answers).reduce((acc, subject) => {
-            const subjectAnswers = answers[subject];
-
-            if (!Array.isArray(subjectAnswers)) {
-                throw new Error(`Answers for subject "${subject}" must be an array.`);
-            }
-
-            acc[subject] = subjectAnswers.map((answer) => (answer === null ? null : answer));
-            return acc;
-        }, {});
-
-        const answer = await Answers.create({
+        const newAnswer = await UserAnswers.create({
             user_id,
-            examType,
-            year,
-            answers: sanitizedAnswers, 
+            question_id,
+            selected_option,
+            is_correct,
         });
 
-        res.status(201).json(answer);
+        return res.status(201).json({
+            success: true,
+            message: "Answer recorded successfully",
+            data: newAnswer,
+        });
     } catch (error) {
-        console.error('Error creating answer:', error);
-        res.status(500).json({ error: error.message });
+        console.error("Error creating user answer:", error.message);
+        return res.status(500).json({
+            success: false,
+            message: "Failed to record answer",
+            error: error.message,
+        });
     }
 };
 
+// Retrieve all answers for a specific user
+const getUserAnswers = async (req, res) => {
+    const { user_id } = req.params;
 
-
-
-const getAnswer = async (req, res) => {
     try {
-        const { user_id, examType } = req.params;
-
-        const answer = await Answers.findOne({
-            where: { user_id, examType }
+        const userAnswers = await UserAnswers.findAll({
+            where: { user_id },
         });
 
-        if (!answer) {
-            return res.status(404).json({ message: "Answer not found" });
-        }
-
-        return res.status(200).json(answer);
+        return res.status(200).json({
+            success: true,
+            data: userAnswers,
+        });
     } catch (error) {
-        console.error("Error fetching answer:", error);
-        return res.status(500).json({ message: "Internal Server Error", error: error.message });
+        console.error("Error fetching user answers:", error.message);
+        return res.status(500).json({
+            success: false,
+            message: "Failed to retrieve answers",
+            error: error.message,
+        });
     }
 };
 
-const updateAnswer = async (req, res) => {
-    try {
-        const { user_answer_id } = req.params;
-        const { user_id, examType, year, subject, answers } = req.body;
+// Update a specific user answer
+const updateUserAnswer = async (req, res) => {
+    const { user_answer_id } = req.params;
+    const { selected_option, is_correct } = req.body;
 
-        const updatedAnswer = await Answers.update(
-            { user_id, examType, year, subject, answers },
-            { where: { user_answer_id }, returning: true }
+    try {
+        const updatedAnswer = await UserAnswers.update(
+            { selected_option, is_correct },
+            {
+                where: { user_answer_id },
+            }
         );
 
         if (updatedAnswer[0] === 0) {
-            return res.status(404).json({ message: "Answer not found" });
+            return res.status(404).json({
+                success: false,
+                message: "Answer not found or no changes made",
+            });
         }
 
-        return res.status(200).json({ message: "Answer updated successfully!", updatedAnswer: updatedAnswer[1][0] });
+        return res.status(200).json({
+            success: true,
+            message: "Answer updated successfully",
+        });
     } catch (error) {
-        console.error("Error updating answer:", error);
-        return res.status(500).json({ message: "Internal Server Error", error: error.message });
+        console.error("Error updating answer:", error.message);
+        return res.status(500).json({
+            success: false,
+            message: "Failed to update answer",
+            error: error.message,
+        });
     }
 };
 
-const deleteAnswer = async (req, res) => {
-    try {
-        const { user_answer_id } = req.params;
+// Delete a specific user answer
+const deleteUserAnswer = async (req, res) => {
+    const { user_answer_id } = req.params;
 
-        const deletedAnswer = await Answers.destroy({
-            where: { user_answer_id }
+    try {
+        const deleted = await UserAnswers.destroy({
+            where: { user_answer_id },
         });
 
-        if (deletedAnswer === 0) {
-            return res.status(404).json({ message: "Answer not found" });
+        if (!deleted) {
+            return res.status(404).json({
+                success: false,
+                message: "Answer not found",
+            });
         }
 
-        return res.status(200).json({ message: "Answer deleted successfully!" });
-    } catch (error) {
-        console.error("Error deleting answer:", error);
-        return res.status(500).json({ message: "Internal Server Error", error: error.message });
-    }
-};
-
-const getAllAnswers = async (req, res) => {
-    try {
-        const { user_id } = req.params;
-
-        const answers = await Answers.findAll({
-            where: { user_id }
+        return res.status(200).json({
+            success: true,
+            message: "Answer deleted successfully",
         });
-
-        if (answers.length === 0) {
-            return res.status(404).json({ message: "No answers found for this user" });
-        }
-
-        return res.status(200).json(answers);
     } catch (error) {
-        console.error("Error fetching answers:", error);
-        return res.status(500).json({ message: "Internal Server Error", error: error.message });
+        console.error("Error deleting answer:", error.message);
+        return res.status(500).json({
+            success: false,
+            message: "Failed to delete answer",
+            error: error.message,
+        });
     }
 };
 
 module.exports = {
-    createAnswer,
-    getAnswer,
-    updateAnswer,
-    deleteAnswer,
-    getAllAnswers
+    createUserAnswer,
+    getUserAnswers,
+    updateUserAnswer,
+    deleteUserAnswer,
 };

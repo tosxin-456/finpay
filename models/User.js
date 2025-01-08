@@ -1,4 +1,3 @@
-// models/User.js
 const { DataTypes } = require("sequelize");
 const sequelize = require("../config/database");
 
@@ -35,6 +34,22 @@ const User = sequelize.define(
     gender: {
       type: DataTypes.ENUM("Male", "Female", "Other"),
       allowNull: false,
+    },
+    dob: {
+      type: DataTypes.DATE,
+      allowNull: true, // Allow null to support legacy users without DOB
+    },
+    country: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+    state: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+    profile_image: {
+      type: DataTypes.STRING, // Stores the URL or file path to the image
+      allowNull: true,
     },
   },
   {

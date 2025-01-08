@@ -1,6 +1,8 @@
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const User = require("../models/user");
+const path = require("path");
+const fs = require("fs");
 
 const registerUser = async (req, res) => {
   try {
@@ -47,7 +49,6 @@ const registerUser = async (req, res) => {
       .json({ message: "Internal server error", error: error.message });
   }
 };
-
 
 const loginUser = async (req, res) => {
   try {
@@ -98,8 +99,91 @@ const getUsers = async (req, res) => {
   }
 };
 
+const getSingleUser = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    // Fetch the user record by primary key
+    const user = await User.findByPk(id);
+
+    // If the user does not exist, return a 404 error
+    if (!user) {
+      return res.status(404).json({ message: "User not found." });
+    }
+
+    // Convert Sequelize model instance to plain JSON object
+    const userData = user.toJSON();
+
+    // Exclude sensitive fields
+    const { password, createdAt, updatedAt, ...filteredData } = userData;
+    if (filteredData.profile_image) {
+      filteredData.profile_image = filteredData.profile_image.toString("base64");
+    }
+    res.status(200).json(filteredData);
+  } catch (error) {
+    // Handle any unexpected server errors
+    res.status(500).json({ message: "Internal server error.", error: error.message });
+  }
+};
+
+
+
+
+const updateUserDetails = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { firstName, lastName, email, phoneNumber, gender, dob, country, state } = req.body;
+
+    const user = await User.findByPk(id);
+    if (!user) {
+      return res.status(404).json({ message: "User not found." });
+    }
+
+    await user.update({ firstName, lastName, email, phoneNumber, gender, dob, country, state });
+    res.status(200).json({ message: "User details updated successfully.", user });
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Internal server error.", error: error.message });
+  }
+};
+
+
+
+const updateProfileImage = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!req.file) {
+      return res.status(400).json({ message: "No file uploaded." });
+    }
+
+    const user = await User.findByPk(id);
+    if (!user) {
+      return res.status(404).json({ message: "User not found." });
+    }
+
+    // Generate the file URL
+    const fileUrl = `${req.protocol}://${req.get("host")}/uploads/${req.file.filename}`;
+
+    // Update user profile with the new image URL
+    await user.update({ profile_image: fileUrl });
+
+    res.status(200).json({ message: "Profile image updated successfully.", profile_image: fileUrl });
+  } catch (error) {
+    console.error("Error updating profile image:", error);
+    res.status(500).json({ message: "Internal server error.", error: error.message });
+  }
+};
+
+
+
+
 module.exports = {
   registerUser,
   loginUser,
-  getUsers
+  getUsers,
+  getSingleUser,
+  updateUserDetails,
+  updateProfileImage,
 };

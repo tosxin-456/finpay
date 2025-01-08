@@ -1,6 +1,5 @@
 const ModeType = require("../models/ModeType");
 
-// Add a new mode type
 const addModeType = async (req, res) => {
   try {
     const { modeType } = req.body;
