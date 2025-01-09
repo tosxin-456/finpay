@@ -3,14 +3,16 @@ const Question = require("../models/Questions");
 
 // Create a new user answer
 const createUserAnswer = async (req, res) => {
-    const { user_id, question_id, selected_option, is_correct } = req.body;
-    // console.log(req.body)
+    const { user_id, question_id, selected_option, is_correct, test_id, mode } = req.body;
+    console.log(req.body)
     try {
         const newAnswer = await UserAnswers.create({
             user_id,
             question_id,
             selected_option,
             is_correct,
+            test_id,
+            mode
         });
 
         return res.status(201).json({
@@ -37,9 +39,9 @@ const getUserAnswers = async (req, res) => {
             where: { user_id },
             include: {
                 model: Question,
-                as:"question",
+                as: "question",
                 attributes: ['id', 'year', 'examType', 'question', 'image', 'subject', 'explanation', 'option_a', 'option_b', 'option_c', 'option_d', 'correctAnswer'
-                 ],  
+                ],
             }
         });
 
@@ -57,18 +59,61 @@ const getUserAnswers = async (req, res) => {
     }
 };
 
+const checkAnswerExists = async (req, res) => {
+    const { user_id, question_id, mode, test_id } = req.params;
+
+    try {
+        // Query the database for the answer
+        const answer = await UserAnswers.findOne({
+            where: {
+                user_id,
+                question_id,
+                mode,
+                test_id
+            },
+        });
+
+        // Respond based on whether the answer exists
+        if (answer) {
+            return res.status(200).json({
+                success: true,
+                answerExists: true,
+                answer,
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            answerExists: false,
+        });
+    } catch (error) {
+        console.error("Error checking answer:", error.message);
+        return res.status(500).json({
+            success: false,
+            message: "Failed to check answer",
+            error: error.message,
+        });
+    }
+};
+
+
 
 
 // Update a specific user answer
 const updateUserAnswer = async (req, res) => {
-    const { user_answer_id } = req.params;
+    const { user_id, question_id, mode, test_id } = req.params;
     const { selected_option, is_correct } = req.body;
 
     try {
         const updatedAnswer = await UserAnswers.update(
             { selected_option, is_correct },
             {
-                where: { user_answer_id },
+                where: {
+                    user_id,
+                    question_id,
+                    mode,
+                    test_id
+                },
             }
         );
 
@@ -92,6 +137,7 @@ const updateUserAnswer = async (req, res) => {
         });
     }
 };
+
 
 // Delete a specific user answer
 const deleteUserAnswer = async (req, res) => {
@@ -128,4 +174,5 @@ module.exports = {
     getUserAnswers,
     updateUserAnswer,
     deleteUserAnswer,
+    checkAnswerExists
 };

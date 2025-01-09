@@ -6,7 +6,7 @@ const {
     getSingleUser,
     updateUserDetails,
     updateProfileImage,
-} = require("../controllers/userController");
+} = require("../controllers/UserController");
 const upload = require("../middlewares/upload");
 
 const router = express.Router();

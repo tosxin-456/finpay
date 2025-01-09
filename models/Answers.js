@@ -1,6 +1,7 @@
 const { DataTypes } = require("sequelize");
 const sequelize = require("../config/database");
 const Question = require("./Questions");
+const Test = require("./Test"); // Import the Test model
 
 const UserAnswers = sequelize.define(
     "UserAnswers",
@@ -23,12 +24,24 @@ const UserAnswers = sequelize.define(
                 key: "id",
             },
         },
+        test_id: {
+            type: DataTypes.INTEGER,
+            allowNull: false,
+            references: {
+                model: Test, // Establish foreign key relationship
+                key: "id",
+            },
+        },
         selected_option: {
             type: DataTypes.ENUM("A", "B", "C", "D"),
             allowNull: false,
         },
         is_correct: {
             type: DataTypes.TINYINT,
+            allowNull: false,
+        },
+        mode: {
+            type: DataTypes.STRING,
             allowNull: false,
         },
     },
@@ -40,5 +53,6 @@ const UserAnswers = sequelize.define(
 
 // Define associations
 UserAnswers.belongsTo(Question, { foreignKey: "question_id", as: "question" });
+UserAnswers.belongsTo(Test, { foreignKey: "test_id", as: "test" }); // Association with Test
 
 module.exports = UserAnswers;
