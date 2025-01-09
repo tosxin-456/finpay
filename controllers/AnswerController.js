@@ -1,9 +1,10 @@
 const UserAnswers = require("../models/Answers");
+const Question = require("../models/Questions");
 
 // Create a new user answer
 const createUserAnswer = async (req, res) => {
     const { user_id, question_id, selected_option, is_correct } = req.body;
-
+    // console.log(req.body)
     try {
         const newAnswer = await UserAnswers.create({
             user_id,
@@ -34,6 +35,12 @@ const getUserAnswers = async (req, res) => {
     try {
         const userAnswers = await UserAnswers.findAll({
             where: { user_id },
+            include: {
+                model: Question,
+                as:"question",
+                attributes: ['id', 'year', 'examType', 'question', 'image', 'subject', 'explanation', 'option_a', 'option_b', 'option_c', 'option_d', 'correctAnswer'
+                 ],  
+            }
         });
 
         return res.status(200).json({
@@ -49,6 +56,8 @@ const getUserAnswers = async (req, res) => {
         });
     }
 };
+
+
 
 // Update a specific user answer
 const updateUserAnswer = async (req, res) => {

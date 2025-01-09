@@ -1,5 +1,6 @@
 const { DataTypes } = require("sequelize");
 const sequelize = require("../config/database");
+const UserAnswers = require("./Answers");
 
 const User = sequelize.define(
   "User",
@@ -56,5 +57,12 @@ const User = sequelize.define(
     tableName: "users",
   }
 );
+
+// User.hasMany(UserAnswers, {
+//   foreignKey: 'user_id',
+//   as: 'answers', // Optional alias to access associated data
+// });
+
+
 
 module.exports = User;

@@ -1,5 +1,6 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/database');
+const UserAnswers = require('./Answers');
 
 // Define the Questions model
 const Question = sequelize.define(
@@ -68,5 +69,8 @@ const Question = sequelize.define(
         timestamps: false, // Assuming no createdAt or updatedAt fields in the table
     }
 );
+
+// Question.hasMany(sequelize.models.UserAnswers, { foreignKey: 'question_id' });
+
 
 module.exports = Question;

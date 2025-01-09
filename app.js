@@ -9,6 +9,7 @@ const YearRoutes = require("./routes/Year");
 const AnswerRoutes = require("./routes/Answer");
 const ProgressRoutes = require("./routes/Progress");
 const QuestionRoutes = require("./routes/Question");
+const TestRoutes = require("./routes/Test");
 const SubjectRoutes = require("./routes/Subject");
 const ModeTypeRoutes = require("./routes/ModeType");
 const sequelize = require("./config/database");
@@ -27,6 +28,7 @@ app.use("/api/modeType", ModeTypeRoutes);
 app.use("/api/answer", AnswerRoutes);
 app.use("/api/progress", ProgressRoutes);
 app.use("/api/questions", QuestionRoutes);
+app.use("/api/tests", TestRoutes);
 const path = require("path");
 
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
@@ -249,3 +251,10 @@ sequelize
 
 // Call the function
 // convertExcelToDatabase();
+
+
+// User.hasMany(UserAnswers, { foreignKey: 'user_id' });
+// UserAnswers.belongsTo(User, { foreignKey: 'user_id' });
+
+// Question.hasMany(UserAnswers, { foreignKey: 'question_id' });
+// UserAnswers.belongsTo(Question, { foreignKey: 'question_id' });

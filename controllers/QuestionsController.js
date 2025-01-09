@@ -24,23 +24,27 @@ const getQuestions = async (req, res) => {
 
 
 const searchQuestions = async (req, res) => {
-    const { examType, year, subject, keyword } = req.query;
+    const { search_word } = req.params;
+    const { year, subject, examType } = req.query;
 
     try {
-        const filters = {};
+        const filters = {
+            [Op.or]: [
+                { question: { [Op.like]: `%${search_word}%` } },
+                { option_a: { [Op.like]: `%${search_word}%` } },
+                { option_b: { [Op.like]: `%${search_word}%` } },
+                { option_c: { [Op.like]: `%${search_word}%` } },
+                { option_d: { [Op.like]: `%${search_word}%` } },
+                { examType: { [Op.like]: `%${search_word}%` } },
+                { year: { [Op.like]: `%${search_word}%` } },
+                { explanation: { [Op.like]: `%${search_word}%` } },
+            ],
+        };
 
-        if (examType) {
-            filters.examType = examType;
-        }
-        if (year) {
-            filters.year = year;
-        }
-        if (subject) {
-            filters.subject = subject;
-        }
-        if (keyword) {
-            filters.question = { [Op.like]: `%${keyword}%` };
-        }
+        // Apply additional filters if present
+        if (year) filters.year = year;
+        if (subject) filters.subject = subject;
+        if (examType) filters.examType = examType;
 
         const questions = await Question.findAll({
             where: filters,
@@ -60,21 +64,51 @@ const searchQuestions = async (req, res) => {
         });
 
         if (!questions.length) {
-            return res
-                .status(404)
-                .json({ message: "No questions found matching the search criteria." });
+            return res.status(404).json({ message: "No questions found matching the search criteria." });
         }
 
-        res.status(200).json(questions); // Return data as-is for the frontend to process
+        res.status(200).json(questions);
     } catch (error) {
         console.error("Error searching questions:", error);
         res.status(500).json({ message: "Internal server error.", error: error.message });
     }
+}
+
+const getFilters = async (req, res) => {
+    // console.log("here")
+    try {
+        const years = await Question.findAll({
+            attributes: [[Question.sequelize.fn("DISTINCT", Question.sequelize.col("year")), "year"]],
+            order: [["year", "ASC"]],
+        });
+
+        const subjects = await Question.findAll({
+            attributes: [[Question.sequelize.fn("DISTINCT", Question.sequelize.col("subject")), "subject"]],
+            order: [["subject", "ASC"]],
+        });
+
+        const examTypes = await Question.findAll({
+            attributes: [[Question.sequelize.fn("DISTINCT", Question.sequelize.col("examType")), "examType"]],
+            order: [["examType", "ASC"]],
+        });
+
+        res.status(200).json({
+            years: years.map((item) => item.year),
+            subjects: subjects.map((item) => item.subject),
+            examTypes: examTypes.map((item) => item.examType),
+        });
+    } catch (error) {
+        console.log(error)
+        console.error("Error fetching filters:", error);
+        res.status(500).json({ message: "Failed to fetch filter data.", error: error.message });
+    }
 };
+
 
 
 
 module.exports = {
     searchQuestions,
     getQuestions,
+    getFilters
 };
