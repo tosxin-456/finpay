@@ -139,8 +139,8 @@ const updateUserDetails = async (req, res) => {
       return res.status(404).json({ message: "User not found." });
     }
 
-    await user.update({ firstName, lastName, email, phoneNumber, gender, dob, country, state });
-    res.status(200).json({ message: "User details updated successfully.", user });
+    const updatedUser = await user.update({ firstName, lastName, email, phoneNumber, gender, dob, country, state });
+    res.status(200).json({ user: updatedUser });
   } catch (error) {
     res
       .status(500)
