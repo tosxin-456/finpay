@@ -23,10 +23,10 @@ const createTest = async (req, res) => {
 
 const getUserAnswersTest = async (req, res) => {
     const { user_id } = req.params;
-
+    const mode = "study"
     try {
         const userAnswers = await UserAnswers.findAll({
-            where: { user_id },
+            where: { user_id, mode },
             include: [
                 {
                     model: Test,

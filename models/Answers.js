@@ -34,7 +34,7 @@ const UserAnswers = sequelize.define(
         },
         selected_option: {
             type: DataTypes.ENUM("A", "B", "C", "D"),
-            allowNull: false,
+            allowNull: true,
         },
         is_correct: {
             type: DataTypes.TINYINT,
