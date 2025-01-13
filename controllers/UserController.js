@@ -3,6 +3,8 @@ const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 const path = require("path");
 const fs = require("fs");
+const OTP = require("../models/Otp");
+const generateOTP = require("../middlewares/optgenerator");
 
 const registerUser = async (req, res) => {
   try {
@@ -20,12 +22,16 @@ const registerUser = async (req, res) => {
       return res.status(400).json({ message: "All fields are required." });
     }
 
+    // Check if the user already exists
     const existingUser = await User.findOne({ where: { email } });
     if (existingUser) {
       return res.status(400).json({ message: "Email is already registered." });
     }
 
+    // Hash the user's password
     const hashedPassword = await bcrypt.hash(password, 10);
+
+    // Create the user
     const user = await User.create({
       firstName,
       lastName,
@@ -35,20 +41,28 @@ const registerUser = async (req, res) => {
       gender,
     });
 
-    const token = jwt.sign(
-      { id: user.id, email: user.email },
-      process.env.JWT_SECRET,
-      { expiresIn: "1h" }
-    );
+    // Generate OTP
+    const otp = generateOTP();
 
-    res.status(200).json({ message: "User registered successfully", user, token });
+    // Save OTP in the database
+    await OTP.create({
+      user_id: user.user_id,
+      otp_code: otp,
+    });
+
+    res.status(200).json({
+      message: "User registered successfully",
+      user_id: user.user_id,
+    });
   } catch (error) {
-    console.error("Error during registration:", error); // Log the full error for debugging
-    res
-      .status(500)
-      .json({ message: "Internal server error", error: error.message });
+    console.error("Error during registration:", error);
+    res.status(500).json({
+      message: "Internal server error",
+      error: error.message,
+    });
   }
 };
+
 
 const loginUser = async (req, res) => {
   try {

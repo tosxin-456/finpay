@@ -52,6 +52,11 @@ const User = sequelize.define(
       type: DataTypes.STRING, // Stores the URL or file path to the image
       allowNull: true,
     },
+    isVerified: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false, 
+    },
   },
   {
     tableName: "users",

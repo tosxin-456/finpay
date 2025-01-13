@@ -10,6 +10,7 @@ const AnswerRoutes = require("./routes/Answer");
 const ProgressRoutes = require("./routes/Progress");
 const QuestionRoutes = require("./routes/Question");
 const TestRoutes = require("./routes/Test");
+const OtpRoutes = require("./routes/Otp");
 const SubjectRoutes = require("./routes/Subject");
 const ModeTypeRoutes = require("./routes/ModeType");
 const sequelize = require("./config/database");
@@ -29,6 +30,8 @@ app.use("/api/answer", AnswerRoutes);
 app.use("/api/progress", ProgressRoutes);
 app.use("/api/questions", QuestionRoutes);
 app.use("/api/tests", TestRoutes);
+app.use("/api/otp", OtpRoutes);
+
 const path = require("path");
 
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
@@ -51,6 +54,7 @@ sequelize
 
 const xlsx = require('xlsx');
 const { QueryTypes } = require('sequelize');
+const generateOTP = require("./middlewares/optgenerator");
 // const path = require('path'); // Import path module
 
 const convertExcelToDatabase = async () => {
@@ -254,3 +258,5 @@ const convertExcelToDatabase = async () => {
 
 
 
+const otp =  generateOTP();
+console.log(otp)
