@@ -1,3 +1,4 @@
+require('dotenv').config()
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
@@ -5,7 +6,6 @@ const path = require("path");
 const fs = require("fs");
 const OTP = require("../models/Otp");
 const generateOTP = require("../middlewares/optgenerator");
-const { where } = require("sequelize");
 
 const registerUser = async (req, res) => {
   try {
@@ -66,6 +66,7 @@ const registerUser = async (req, res) => {
 
 
 const loginUser = async (req, res) => {
+  // console.log('object')
   try {
     const { email, password } = req.body;
 
@@ -87,10 +88,10 @@ const loginUser = async (req, res) => {
 
     const token = jwt.sign(
       { id: user.id, email: user.email },
-      process.env.JWT_SECRET,
-      { expiresIn: "1h" }
+      process.env.JWT_SECRET_KEY,
+      { expiresIn: "2h" }
     );
-
+    // console.log(token)
     res.status(200).json({ message: "Login successful", token, user });
   } catch (error) {
     res
@@ -292,7 +293,7 @@ const resetPassword = async (req, res) => {
     // Update the user's password
     await User.update(
       { password: hashedPassword },
-      { where: { user_id: user.user_id } } 
+      { where: { user_id: user.user_id } }
     );
 
     // Return success response
