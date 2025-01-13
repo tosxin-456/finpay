@@ -5,6 +5,7 @@ const path = require("path");
 const fs = require("fs");
 const OTP = require("../models/Otp");
 const generateOTP = require("../middlewares/optgenerator");
+const { where } = require("sequelize");
 
 const registerUser = async (req, res) => {
   try {
@@ -190,6 +191,152 @@ const updateProfileImage = async (req, res) => {
   }
 };
 
+const sendEmailForForgot = async (req, res) => {
+  try {
+    const { email } = req.body;
+
+    // Validate request body
+    if (!email) {
+      return res.status(400).json({ message: "Email is required." });
+    }
+
+    // Check if user exists
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res.status(404).json({ message: "User not found." });
+    }
+
+    // Generate OTP
+    const otp = generateOTP();
+
+    // Save OTP to database
+    await OTP.create({
+      user_id: user.user_id,
+      otp_code: otp,
+    });
+
+    // Send success response
+    res.status(200).json({
+      message: "OTP sent successfully.",
+      user_id: user.user_id,
+    });
+  } catch (error) {
+    console.error("Error generating OTP:", error);
+    res.status(500).json({ message: "Internal server error.", error: error.message });
+  }
+};
+
+const verifyOTP = async (req, res) => {
+  try {
+    const { email, otp } = req.body;
+
+    // Validate input
+    if (!email || !otp) {
+      return res.status(400).json({ message: "Email and OTP are required." });
+    }
+
+    // Find the user by email
+    const user = await User.findOne({ where: { email } });
+    if (!user) {
+      return res.status(404).json({ message: "User not found." });
+    }
+
+    // Find the OTP record
+    const otpRecord = await OTP.findOne({
+      where: {
+        user_id: user.user_id,
+        otp_code: otp,
+      },
+    });
+    if (!otpRecord) {
+      return res.status(400).json({ message: "Invalid or expired OTP." });
+    }
+
+    // Check if OTP has expired
+    const OTP_EXPIRATION_TIME = 7 * 60 * 1000; // 7 minutes
+    const currentTime = new Date();
+    if (currentTime - new Date(otpRecord.createdAt) > OTP_EXPIRATION_TIME) {
+      return res.status(400).json({ message: "OTP has expired." });
+    }
+
+    // OTP is valid
+    return res.status(200).json({ message: "OTP is valid." });
+  } catch (error) {
+    console.error("Error verifying OTP:", error);
+    return res.status(500).json({
+      message: "Internal server error.",
+      error: error.message,
+    });
+  }
+};
+
+
+const resetPassword = async (req, res) => {
+  try {
+    const { email, newPassword } = req.body;
+
+    // Validate input
+    if (!email || !newPassword) {
+      return res.status(400).json({ message: "Email and new password are required." });
+    }
+
+    // Find the user by email
+    const user = await User.findOne({ where: { email } });
+    if (!user) {
+      return res.status(404).json({ message: "User not found." });
+    }
+
+    // Hash the new password
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+    // Update the user's password
+    await User.update(
+      { password: hashedPassword },
+      { where: { user_id: user.user_id } } 
+    );
+
+    // Return success response
+    res.status(200).json({ message: "Password reset successfully." });
+  } catch (error) {
+    console.error("Error resetting password:", error);
+    res.status(500).json({ message: "Internal server error.", error: error.message });
+  }
+};
+
+
+const generateNewOtp = async (req, res) => {
+  try {
+    const { email } = req.body;
+    if (!email) {
+      return res.status(400).json({ message: "Email is required." });
+    }
+
+    const user = await User.findOne({ where: { email } });
+    if (!user) {
+      return res.status(404).json({ message: "User not found." });
+    }
+
+    const otp = generateOTP();
+    console.log("Generated OTP:", otp);
+
+    await OTP.destroy({ where: { user_id: user.user_id } });
+
+    const newOtpRecord = await OTP.create({
+      user_id: user.user_id,
+      otp_code: otp,
+    });
+
+    res.status(200).json({
+      message: "OTP created successfully",
+    });
+  } catch (error) {
+    console.error("Error generating new OTP:", error);
+    res.status(500).json({
+      message: "Unable to generate new OTP. Please try again.",
+    });
+  }
+};
+
 
 
 
@@ -200,4 +347,9 @@ module.exports = {
   getSingleUser,
   updateUserDetails,
   updateProfileImage,
+  sendEmailForForgot,
+  resetPassword,
+  verifyOTP,
+  generateNewOtp
+
 };

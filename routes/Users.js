@@ -6,6 +6,10 @@ const {
     getSingleUser,
     updateUserDetails,
     updateProfileImage,
+    sendEmailForForgot,
+    verifyOTP,
+    generateNewOtp,
+    resetPassword,
 } = require("../controllers/UserController");
 const upload = require("../middlewares/upload");
 
@@ -24,6 +28,13 @@ router.get("/:id", getSingleUser);
 // Update user details
 router.put("/:id", updateUserDetails);
 
+router.post("/forgot-password/", sendEmailForForgot);
+
+router.post("/verify-otp", verifyOTP);
+
+router.patch("/update-password", resetPassword);
+
+router.post("/generate-new-otp", generateNewOtp );
 // Update profile image
 router.patch("/profile-image/:id", upload.single("profile_image"), updateProfileImage);
 
