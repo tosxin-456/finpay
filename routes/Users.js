@@ -10,6 +10,7 @@ const {
     verifyOTP,
     generateNewOtp,
     resetPassword,
+    deleteProfileImage,
 } = require("../controllers/UserController");
 const upload = require("../middlewares/upload");
 const jwtMiddleware = require("../middlewares/jwtMiddleware");
@@ -38,6 +39,8 @@ router.patch("/update-password", resetPassword);
 router.post("/generate-new-otp", generateNewOtp );
 // Update profile image
 router.patch("/profile-image/:id", upload.single("profile_image"), updateProfileImage);
+
+router.delete("/profile-image/:id", deleteProfileImage);
 
 
 module.exports = router;

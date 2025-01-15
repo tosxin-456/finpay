@@ -351,6 +351,38 @@ const generateNewOtp = async (req, res) => {
   }
 };
 
+const deleteProfileImage = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const user = await User.findByPk(id);
+    if (!user) {
+      return res.status(404).json({ message: "User not found." });
+    }
+
+    // Check if there is an existing profile image
+    if (user.profile_image) {
+      const oldFileName = path.basename(user.profile_image);
+      const oldFilePath = path.join(__dirname, "..", "uploads", oldFileName);
+
+      // Delete the old profile image from the server
+      if (fs.existsSync(oldFilePath)) {
+        fs.unlinkSync(oldFilePath);
+      }
+
+      // Remove the profile image URL from the user record
+      await user.update({ profile_image: null });
+
+      return res.status(200).json({ message: "Profile image deleted successfully." });
+    }
+
+    res.status(400).json({ message: "No profile image to delete." });
+  } catch (error) {
+    console.error("Error deleting profile image:", error);
+    res.status(500).json({ message: "Internal server error.", error: error.message });
+  }
+};
+
 
 
 
@@ -364,6 +396,7 @@ module.exports = {
   sendEmailForForgot,
   resetPassword,
   verifyOTP,
-  generateNewOtp
+  generateNewOtp,
+  deleteProfileImage
 
 };
