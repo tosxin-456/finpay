@@ -20,7 +20,10 @@ const PORT = process.env.PORT || 3003;
 
 app.use(cors());
 app.use(express.json());
-app.use(bodyParser.json());
+// app.use(bodyParser.json());
+app.use(bodyParser.json({ limit: '50mb' }));
+app.use(bodyParser.urlencoded({ limit: '50mb', extended: true }));
+
 
 app.use("/api/users", UserRoutes);
 app.use("/api/year", YearRoutes);

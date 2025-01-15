@@ -24,10 +24,10 @@ router.post("/login", loginUser);
 router.get("/", getUsers);
 
 // Get a single user by ID
-router.get("/:id",jwtMiddleware, getSingleUser);
+router.get("/:id", getSingleUser);
 
 // Update user details
-router.put("/:id",jwtMiddleware, updateUserDetails);
+router.put("/:id", updateUserDetails);
 
 router.post("/forgot-password/", sendEmailForForgot);
 
@@ -37,6 +37,7 @@ router.patch("/update-password", resetPassword);
 
 router.post("/generate-new-otp", generateNewOtp );
 // Update profile image
-router.patch("/profile-image/:id", jwtMiddleware, upload.single("profile_image"), updateProfileImage);
+router.patch("/profile-image/:id", upload.single("profile_image"), updateProfileImage);
+
 
 module.exports = router;

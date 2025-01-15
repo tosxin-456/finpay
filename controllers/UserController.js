@@ -179,7 +179,20 @@ const updateProfileImage = async (req, res) => {
       return res.status(404).json({ message: "User not found." });
     }
 
-    // Generate the file URL
+    // Check if there is an old profile image
+    const oldProfileImage = user.profile_image;
+    if (oldProfileImage) {
+      // Extract the filename from the old URL
+      const oldFileName = path.basename(oldProfileImage);
+
+      // Delete the old profile image from the server
+      const oldFilePath = path.join(__dirname, "..", "uploads", oldFileName);
+      if (fs.existsSync(oldFilePath)) {
+        fs.unlinkSync(oldFilePath);
+      }
+    }
+
+    // Generate the file URL for the new image
     const fileUrl = `${req.protocol}://${req.get("host")}/uploads/${req.file.filename}`;
 
     // Update user profile with the new image URL
