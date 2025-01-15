@@ -28,7 +28,7 @@ const searchQuestions = async (req, res) => {
     const { year, subject, examType } = req.query;
 
     try {
-        const filters = {
+        const baseFilters = {
             [Op.or]: [
                 { question: { [Op.like]: `%${search_word}%` } },
                 { option_a: { [Op.like]: `%${search_word}%` } },
@@ -41,13 +41,15 @@ const searchQuestions = async (req, res) => {
             ],
         };
 
-        // Apply additional filters if present
-        if (year) filters.year = year;
-        if (subject) filters.subject = subject;
-        if (examType) filters.examType = examType;
+        const additionalFilters = {};
+        if (year) additionalFilters.year = year;
+        if (subject) additionalFilters.subject = subject;
+        if (examType) additionalFilters.examType = examType;
 
         const questions = await Question.findAll({
-            where: filters,
+            where: {
+                [Op.and]: [baseFilters, additionalFilters],
+            },
             attributes: [
                 "id",
                 "year",
@@ -66,13 +68,13 @@ const searchQuestions = async (req, res) => {
         if (!questions.length) {
             return res.status(404).json({ message: "No questions found matching the search criteria." });
         }
-
+        console.log(questions)
         res.status(200).json(questions);
     } catch (error) {
         console.error("Error searching questions:", error);
         res.status(500).json({ message: "Internal server error.", error: error.message });
     }
-}
+};
 
 const getFilters = async (req, res) => {
     // console.log("here")
