@@ -331,7 +331,7 @@ const generateNewOtp = async (req, res) => {
     }
 
     const otp = generateOTP();
-    console.log("Generated OTP:", otp);
+    // console.log("Generated OTP:", otp);
 
     await OTP.destroy({ where: { user_id: user.user_id } });
 

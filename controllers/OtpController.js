@@ -59,7 +59,7 @@ const generateNewOtp = async (req, res) => {
     try {
         const { user_id } = req.params;
         const otp = generateOTP()
-        console.log(otp)
+        // console.log(otp)
         await OTP.destroy({ where: { user_id } });
 
         const newOtpRecord = await OTP.create({

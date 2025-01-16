@@ -68,7 +68,7 @@ const searchQuestions = async (req, res) => {
         if (!questions.length) {
             return res.status(404).json({ message: "No questions found matching the search criteria." });
         }
-        console.log(questions)
+        // console.log(questions)
         res.status(200).json(questions);
     } catch (error) {
         console.error("Error searching questions:", error);

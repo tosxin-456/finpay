@@ -4,7 +4,7 @@ const Question = require("../models/Questions");
 // Create a new user answer
 const createUserAnswer = async (req, res) => {
     const { user_id, question_id, selected_option, is_correct, test_id, mode } = req.body;
-    console.log(req.body)
+    // console.log(req.body)
     try {
         const newAnswer = await UserAnswers.create({
             user_id,
