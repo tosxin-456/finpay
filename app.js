@@ -17,13 +17,13 @@ const sequelize = require("./config/database");
 dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 3003;
+const path = require("path");
 
 app.use(cors());
 app.use(express.json());
 // app.use(bodyParser.json());
 app.use(bodyParser.json({ limit: '50mb' }));
 app.use(bodyParser.urlencoded({ limit: '50mb', extended: true }));
-
 
 app.use("/api/users", UserRoutes);
 app.use("/api/year", YearRoutes);
@@ -35,7 +35,6 @@ app.use("/api/questions", QuestionRoutes);
 app.use("/api/tests", TestRoutes);
 app.use("/api/otp", OtpRoutes);
 
-const path = require("path");
 
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
