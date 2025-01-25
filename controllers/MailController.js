@@ -4,12 +4,12 @@ const nodemailer = require('nodemailer');
 
 // Create a transporter object using the default SMTP transport
 const transporter = nodemailer.createTransport({
-    host: 'mail.craddule.com', // Your SMTP server
+    host: 'mail.teechaa.com', // Your SMTP server
     port: 587, // Usually 587 for TLS or 465 for SSL
     secure: false, // Set to true if you use port 465, false for 587
     auth: {
-        user: 'verification@craddule.com', // Your email address
-        pass: 'DcXXC@Jjn-w' // Your email password
+        user: 'verification @teechaa.com', // Your email address
+        pass: 'Dc#f2u~dvhz^' // Your email password
     }
 });
 
