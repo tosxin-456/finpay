@@ -2,6 +2,7 @@ const generateOTP = require("../middlewares/optgenerator");
 const OTP = require("../models/Otp");
 const User = require("../models/User");
 const jwt = require("jsonwebtoken");
+const { sendOtpEmail } = require("./sendEmail");
 
 
 const verifyOtp = async (req, res) => {
@@ -61,11 +62,19 @@ const generateNewOtp = async (req, res) => {
         const otp = generateOTP()
         // console.log(otp)
         await OTP.destroy({ where: { user_id } });
+        const user = await User.findOne({ user_id });
+        if (!user) {
+            return res.status(404).json({ message: "User not found." });
+        }
 
         const newOtpRecord = await OTP.create({
             user_id,
             otp_code: otp,
         });
+    
+        const subject = "Generate New Otp";
+        const type = "forgotPassword"
+        await sendOtpEmail(user.email, otp, user.firstName, subject, type);
 
         res.status(200).json({
             message: "OTP created successfully",

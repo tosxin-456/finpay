@@ -61,7 +61,7 @@ const generateOTP = require("./middlewares/optgenerator");
 
 const convertExcelToDatabase = async () => {
   try {
-    const filePath = path.join(__dirname, 'JAMB Biology 2010 -compiled (1).xlsx'); // Absolute path to the Excel file
+    const filePath = path.join(__dirname, '2022 AGRIC OBJ(1).xlsx'); // Absolute path to the Excel file
 
     // Read the Excel file
     const workbook = xlsx.readFile(filePath);
@@ -73,51 +73,66 @@ const convertExcelToDatabase = async () => {
     data.shift();
 
     // Transform data into the desired format
-    const formattedData = data
-      .map((row, index) => {
-        const [yearColumn, question, explanation, correctAnswer, answer1, answer2, answer3, answer4] = row;
+    const formattedData = [];
+    let currentYear = 2013; // Start from 2023 or any desired start year
+    let questionCount = 0;
 
-        if (!yearColumn || yearColumn.trim() === '') {
-          console.error(`Missing 'Year' value at row ${index + 2}:`, row);
-          return null; // Skip rows with missing 'Year'
-        }
+    data.forEach((row, index) => {
+      const [question, yearColumn, explanation, correctAnswer, answer1, answer2, answer3, answer4] = row;
 
-        // Split Year column into examType, subject, and year
-        const parts = yearColumn.split(' ');
-        if (parts.length < 3) {
-          console.error(`Invalid format in 'Year' column at row ${index + 2}: "${yearColumn}"`, row);
-          return null; // Skip invalid rows
-        }
+      if (!yearColumn || yearColumn.trim() === '') {
+        console.error(`Missing 'Year' value at row ${index + 2}:`, row);
+        return; // Skip rows with missing 'Year'
+      }
 
-        const examType = parts[0].toUpperCase(); // Convert to uppercase
-        const subjectName = parts[1];
-        const year = parseInt(parts[2], 10);
+      // Split Year column into examType, subject, and year
+      const parts = yearColumn.split(' ');
+      if (parts.length < 3) {
+        console.error(`Invalid format in 'Year' column at row ${index + 2}: "${yearColumn}"`, row);
+        return; // Skip invalid rows
+      }
 
-        if (isNaN(year)) {
-          console.error(`Invalid 'year' value at row ${index + 2}: "${yearColumn}"`);
-          return null; // Skip invalid rows
-        }
+      const examType = parts[0].toUpperCase(); // Convert to uppercase
+      const subjectName = parts[1];
+      let year = parseInt(parts[2], 10);
 
-        const correctAnswerParsed = parseInt(correctAnswer, 10);
-        if (isNaN(correctAnswerParsed)) {
-          console.error(`Invalid 'correctAnswer' value at row ${index + 2}: "${correctAnswer}"`);
-          return null; // Skip invalid rows
-        }
+      if (isNaN(year)) {
+        console.error(`Invalid 'year' value at row ${index + 2}: "${yearColumn}"`);
+        return; // Skip invalid rows
+      }
 
-        return {
-          examType,
-          subjectName,
-          year,
-          question,
-          explanation,
-          correctAnswer: correctAnswerParsed,
-          option_a: answer1,
-          option_b: answer2,
-          option_c: answer3,
-          option_d: answer4,
-        };
-      })
-      .filter((entry) => entry !== null); // Filter out invalid rows
+      // Start with the first year (2023 or the first value in the file)
+      if (!currentYear) {
+        currentYear = year;
+      }
+
+      // If 5 questions have been processed, decrement the year by 1
+      if (questionCount >= 5) {
+        currentYear -= 1; // Decrement year instead of incrementing
+        questionCount = 0; // Reset the count after year change
+      }
+
+      const correctAnswerParsed = parseInt(correctAnswer, 10);
+      if (isNaN(correctAnswerParsed)) {
+        console.error(`Invalid 'correctAnswer' value at row ${index + 2}: "${correctAnswer}"`);
+        return; // Skip invalid rows
+      }
+
+      formattedData.push({
+        examType,
+        subjectName,
+        year: currentYear, // Use decremented year
+        question,
+        explanation,
+        correctAnswer: correctAnswerParsed,
+        option_a: answer1,
+        option_b: answer2,
+        option_c: answer3,
+        option_d: answer4,
+      });
+
+      questionCount += 1; // Increment the question count
+    });
 
     if (formattedData.length === 0) {
       throw new Error('No valid data to insert into the database.');
@@ -253,10 +268,9 @@ const convertExcelToDatabase = async () => {
 };
 
 
-
-
 // Call the function
 // convertExcelToDatabase();
+
 
 
 

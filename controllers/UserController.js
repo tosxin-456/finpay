@@ -6,6 +6,7 @@ const path = require("path");
 const fs = require("fs");
 const OTP = require("../models/Otp");
 const generateOTP = require("../middlewares/optgenerator");
+const { sendOtpEmail } = require('./sendEmail');
 
 const registerUser = async (req, res) => {
   try {
@@ -50,6 +51,10 @@ const registerUser = async (req, res) => {
       user_id: user.user_id,
       otp_code: otp,
     });
+
+    const subject = "Verify Your Account";
+    const type = "registerUser" 
+    await sendOtpEmail(email, otp, firstName, subject, type);
 
     res.status(200).json({
       message: "User registered successfully",
@@ -229,6 +234,10 @@ const sendEmailForForgot = async (req, res) => {
       otp_code: otp,
     });
 
+    const subject = "Reset Password";
+    const type = "forgotPassword" 
+    await sendOtpEmail(email, otp, user.firstName, subject, type);
+
     // Send success response
     res.status(200).json({
       message: "OTP sent successfully.",
@@ -332,6 +341,9 @@ const generateNewOtp = async (req, res) => {
 
     const otp = generateOTP();
     // console.log("Generated OTP:", otp);
+    const subject = "New Otp Forgot Password";
+    const type = "forgotPassword" 
+    await sendOtpEmail(user.email, otp, user.firstName, subject, type);
 
     await OTP.destroy({ where: { user_id: user.user_id } });
 
