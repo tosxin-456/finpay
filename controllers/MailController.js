@@ -20,7 +20,7 @@ const sendEmail = async (req, res) => {
 
         // Send mail with defined transport object
         let info = await transporter.sendMail({
-            from: '"Teechaa" <verification@craddule.com>', // Sender address
+            from: '"Teechaa" <verification @teechaa.com>', // Sender address
             to: to, // List of receivers
             subject: subject, // Subject line
             text: text, // Plain text body
