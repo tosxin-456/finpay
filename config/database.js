@@ -17,3 +17,6 @@ const sequelize = new Sequelize("teechaa", "root", "", {
 
 module.exports = sequelize;
 
+// Db: jijopxgq_teechaa
+// Username: jijopxgq_topyuo
+// Pass: zV % v!7irePoy

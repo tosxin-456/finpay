@@ -8,10 +8,13 @@ const transporter = nodemailer.createTransport({
     port: 587, // Usually 587 for TLS or 465 for SSL
     secure: false, // Set to true if you use port 465, false for 587
     auth: {
-        user: 'verification @teechaa.com', // Your email address
+        user: 'verification@teechaa.com', // Your email address
         pass: 'Dc#f2u~dvhz^' // Your email password
     }
 });
+
+
+// pass: Dc#f2u~dvhz ^
 
 // Controller to send an email
 const sendEmail = async (req, res) => {
@@ -20,7 +23,7 @@ const sendEmail = async (req, res) => {
 
         // Send mail with defined transport object
         let info = await transporter.sendMail({
-            from: '"Teechaa" <verification @teechaa.com>', // Sender address
+            from: '"Teechaa" <verification@teechaa.com>', // Sender address
             to: to, // List of receivers
             subject: subject, // Subject line
             text: text, // Plain text body
