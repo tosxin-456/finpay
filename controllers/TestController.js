@@ -51,7 +51,7 @@ const getUserAnswersTest = async (req, res) => {
 
         // Find tests with less than 40 answers
         const incompleteTests = Object.keys(groupedByTestId)
-            .filter((testId) => groupedByTestId[testId].length < 40)
+            .filter((testId) => groupedByTestId[testId].length < 5)
             .map((testId) => ({
                 test_id: testId,
                 answers: groupedByTestId[testId],
