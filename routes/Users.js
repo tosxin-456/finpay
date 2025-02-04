@@ -11,6 +11,7 @@ const {
     generateNewOtp,
     resetPassword,
     deleteProfileImage,
+    deleteUser,
 } = require("../controllers/UserController");
 const upload = require("../middlewares/upload");
 const jwtMiddleware = require("../middlewares/jwtMiddleware");
@@ -26,6 +27,8 @@ router.get("/", getUsers);
 
 // Get a single user by ID
 router.get("/:id", getSingleUser);
+
+router.delete("/:id", deleteUser);
 
 // Update user details
 router.put("/:id", updateUserDetails);

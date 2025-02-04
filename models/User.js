@@ -1,29 +1,28 @@
 const { DataTypes } = require("sequelize");
 const sequelize = require("../config/database");
-const UserAnswers = require("./Answers");
+const Company = require("./Company");
 
 const User = sequelize.define(
-  "User",
+  "Users",
   {
-    user_id: {
+    id: {
       type: DataTypes.INTEGER,
       autoIncrement: true,
       primaryKey: true,
     },
-    firstName: {
+    fullName: {
       type: DataTypes.STRING,
       allowNull: false,
     },
-    lastName: {
+    phone: {
       type: DataTypes.STRING,
       allowNull: false,
+    },
+    profile_image: {
+      type: DataTypes.STRING,
+      allowNull: true,
     },
     email: {
-      type: DataTypes.STRING,
-      allowNull: false,
-      unique: true,
-    },
-    phoneNumber: {
       type: DataTypes.STRING,
       allowNull: false,
       unique: true,
@@ -32,42 +31,23 @@ const User = sequelize.define(
       type: DataTypes.STRING,
       allowNull: false,
     },
-    gender: {
-      type: DataTypes.ENUM("Male", "Female", "Other"),
-      allowNull: false,
-    },
-    dob: {
-      type: DataTypes.DATE,
-      allowNull: true, // Allow null to support legacy users without DOB
-    },
-    country: {
-      type: DataTypes.STRING,
-      allowNull: true,
-    },
-    state: {
-      type: DataTypes.STRING,
-      allowNull: true,
-    },
-    profile_image: {
-      type: DataTypes.STRING, // Stores the URL or file path to the image
-      allowNull: true,
-    },
-    isVerified: {
-      type: DataTypes.BOOLEAN,
-      allowNull: false,
-      defaultValue: false, 
+    companyId: {
+      type: DataTypes.INTEGER,
+      references: {
+        model: Company,
+        key: "id",
+      },
+      onDelete: "CASCADE",
     },
   },
   {
     tableName: "users",
-    timestamps:true
+    timestamps: true,
   }
 );
 
-// User.hasMany(UserAnswers, {
-//   foreignKey: 'user_id',
-//   as: 'answers', // Optional alias to access associated data
-// });
+Company.hasMany(User, { foreignKey: "companyId" });
+User.belongsTo(Company, { foreignKey: "companyId", as: "Company" });
 
 
 

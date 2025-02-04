@@ -1,7 +1,7 @@
 const { Sequelize } = require("sequelize");
 
 // Replace these values with your actual database credentials
-const sequelize = new Sequelize("teechaa", "root", "", {
+const sequelize = new Sequelize("finpay", "root", "", {
   host: "127.0.0.1",
   port: "3306",
   dialect: "mysql",

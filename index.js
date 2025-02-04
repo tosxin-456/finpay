@@ -5,14 +5,12 @@ const cors = require("cors");
 const bodyParser = require("body-parser");
 //const AuthRoutes = require('./routes/authRoutes');
 const UserRoutes = require("./routes/Users");
-const YearRoutes = require("./routes/Year");
-const AnswerRoutes = require("./routes/Answer");
-const ProgressRoutes = require("./routes/Progress");
-const QuestionRoutes = require("./routes/Question");
-const TestRoutes = require("./routes/Test");
-const OtpRoutes = require("./routes/Otp");
-const SubjectRoutes = require("./routes/Subject");
-const ModeTypeRoutes = require("./routes/ModeType");
+const AdminRoutes = require("./routes/Admin");
+const AppointmentRoutes = require("./routes/Appoinment");
+const OtpRoutes = require("./routes/Users");
+const CompanyRoutes = require("./routes/Company");
+// const AppointmentRoutes = require("./routes/Company");
+
 const sequelize = require("./config/database");
 dotenv.config();
 const app = express();
@@ -26,14 +24,19 @@ app.use(bodyParser.json({ limit: '50mb' }));
 app.use(bodyParser.urlencoded({ limit: '50mb', extended: true }));
 
 app.use("/api/users", UserRoutes);
-app.use("/api/year", YearRoutes);
-app.use("/api/subject", SubjectRoutes);
-app.use("/api/modeType", ModeTypeRoutes);
-app.use("/api/answer", AnswerRoutes);
-app.use("/api/progress", ProgressRoutes);
-app.use("/api/questions", QuestionRoutes);
-app.use("/api/tests", TestRoutes);
-app.use("/api/otp", OtpRoutes);
+app.use("/api/admin", AdminRoutes);
+app.use("/api/company", CompanyRoutes);
+app.use("/api/appointment", AppointmentRoutes);
+
+
+// app.use("/api/year", YearRoutes);
+// app.use("/api/subject", SubjectRoutes);
+// app.use("/api/modeType", ModeTypeRoutes);
+// app.use("/api/answer", AnswerRoutes);
+// app.use("/api/progress", ProgressRoutes);
+// app.use("/api/questions", QuestionRoutes);
+// app.use("/api/tests", TestRoutes);
+// app.use("/api/otp", OtpRoutes);
 
 
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));

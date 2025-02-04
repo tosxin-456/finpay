@@ -1,19 +1,33 @@
 const multer = require("multer");
 const path = require("path");
+const fs = require("fs");
 
-// Configure storage
+// Ensure the uploads directory exists
+const uploadDir = path.join(__dirname, "..", "uploads");
+if (!fs.existsSync(uploadDir)) {
+    fs.mkdirSync(uploadDir, { recursive: true });
+}
+
+// Configure storage for uploaded files
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {
-        const uploadDir = path.join(__dirname, "../uploads");
-        cb(null, uploadDir); // Save to 'uploads' directory
+        cb(null, uploadDir); // Save files to the 'uploads' folder
     },
     filename: (req, file, cb) => {
-        const uniqueName = `${Date.now()}-${file.originalname}`;
-        cb(null, uniqueName); // Generate unique file name
+        cb(null, `${Date.now()}-${file.originalname}`); // Unique filename
     },
 });
 
-// Initialize multer
-const upload = multer({ storage });
+// Filter to allow only images
+const fileFilter = (req, file, cb) => {
+    if (file.mimetype.startsWith("image/")) {
+        cb(null, true);
+    } else {
+        cb(new Error("Only image files are allowed!"), false);
+    }
+};
+
+// Upload middleware
+const upload = multer({ storage, fileFilter });
 
 module.exports = upload;
