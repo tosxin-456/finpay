@@ -1,6 +1,18 @@
 const bcrypt = require("bcrypt");
 const Admin = require("./models/Admin"); 
 
+function generateApiKey(length = 50) {
+    const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+-={}:<>?';
+    let apiKey = '';
+    for (let i = 0; i < length; i++) {
+        apiKey += characters.charAt(Math.floor(Math.random() * characters.length));
+    }
+    return apiKey;
+}
+
+// const key = generateApiKey()
+// console.log(key)
+
 const seedAdmin = async () => {
     try {
         // Admin details
@@ -20,7 +32,7 @@ const seedAdmin = async () => {
 
         // Hash password
         const hashedPassword = await bcrypt.hash(password, 10);
-
+        const apiKey = generateApiKey();
         // Create new admin
         await Admin.create({
             firstName,
@@ -28,6 +40,7 @@ const seedAdmin = async () => {
             email,
             role,
             password: hashedPassword,
+            apiKey
         });
 
         console.log("Admin seeded successfully.");

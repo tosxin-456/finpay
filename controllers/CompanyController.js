@@ -37,7 +37,7 @@ const createCompany = async (req, res) => {
         const hashedPassword = await bcrypt.hash(defaultPassword, 10);
 
         // Generate API Key
-        const apiKey =generateApiKey();
+        const apiKey = generateApiKey();
 
         // Create company with API key
         const newCompany = await Company.create({
@@ -46,7 +46,7 @@ const createCompany = async (req, res) => {
             companyName,
             companySize,
             location,
-            apiKey 
+            apiKey
         });
 
         // Create company admin

@@ -33,6 +33,10 @@ const Admin = sequelize.define(
             type: DataTypes.ENUM("admin", "super_admin"),
             allowNull: true,
         },
+        apiKey: {
+            type: DataTypes.STRING,
+            allowNull: false,
+        },
         isVerified: {
             type: DataTypes.BOOLEAN,
             allowNull: false,

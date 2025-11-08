@@ -1,8 +1,20 @@
 // require('dotenv').config()
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
-const Admin = require("../models/Admin"); 
+const Admin = require("../models/Admin");
 const { Op } = require("sequelize");
+
+function generateApiKey(length = 50) {
+    const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+-={}:<>?';
+    let apiKey = '';
+    for (let i = 0; i < length; i++) {
+        apiKey += characters.charAt(Math.floor(Math.random() * characters.length));
+    }
+    return apiKey;
+}
+
+// const key = generateApiKey()
+// console.log(key)
 
 const registerAdmin = async (req, res) => {
     try {
@@ -16,7 +28,7 @@ const registerAdmin = async (req, res) => {
 
         // Hash password
         const hashedPassword = await bcrypt.hash(password, 10);
-
+        const apiKey = generateApiKey();
         // Create new admin
         const newAdmin = await Admin.create({
             firstName,
@@ -24,7 +36,8 @@ const registerAdmin = async (req, res) => {
             password: hashedPassword,
             profile_image,
             role,
-            email
+            email,
+            apiKey
         });
 
         res.status(201).json({ message: "Admin registered successfully.", admin: newAdmin });
